@@ -58,7 +58,7 @@ const toResult = (q, js) => q.evaluate(js => { st.dbg.pause(true); eval(js); st.
 // window.open をスタブして押す → 開いたURLを分解して確かめる
 const xStub = async (pg, ns, pub, tag) => {
   await pg.evaluate(() => { window.__opened = []; if (!window.__origOpen) window.__origOpen = window.open; window.open = (...a) => { window.__opened.push(a); return null } })
-  const vis = await pg.evaluate(() => { const b = document.querySelector('#bX'), r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, clip: b.scrollWidth > b.clientWidth + 1, bg: getComputedStyle(b).backgroundColor, label: b.textContent.trim(), svg: !!b.querySelector('svg path') } })
+  const vis = await pg.evaluate(() => { const b = document.querySelector('#bX'), r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, clip: b.scrollWidth > b.clientWidth + 1, bg: getComputedStyle(b).backgroundColor, label: b.getAttribute('aria-label'), svg: !!b.querySelector('svg path') } })
   await pg.click('#bX')
   const r = await pg.evaluate(ns => ({ opened: window.__opened, text: window[ns].xText(), url: window[ns].xUrl() }), ns)
   await pg.evaluate(() => { window.open = window.__origOpen })
@@ -241,7 +241,7 @@ await t('結果を1枚の画像（1080x1350）にして保存できる', async (
   await toResult(p, "st.start(52); st.dbg.step(60); st.force.stack(['white','blue','red','gold','black','white','blue','red','white','blue','white','red','gold']); st.S.slips = 1")
   const card = await p.evaluate(async () => { const c = await st.makeCard(); const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let s = 0, s2 = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 97) { const v = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; s += v; s2 += v * v; n++ } const url = c.toDataURL('image/png'); return { w: c.width, h: c.height, v: Math.round(s2 / n - (s / n) ** 2), url } })
   const b64 = card.url.split(',')[1]; const { writeFileSync } = await import('node:fs'); writeFileSync(ROOT + '/shots/card-ja.png', Buffer.from(b64, 'base64'))
-  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.click('#bSave')])
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.evaluate(() => st.saveImage())])
   expect(card.w === 1080 && card.h === 1350 && card.v > 500 && dl.suggestedFilename() === 'sushi-tower.png', { w: card.w, h: card.h, v: card.v }); return { v: card.v, file: dl.suggestedFilename() }
 })
 const PUB = 'https://tom3games.github.io/sushi-tower/'

@@ -658,6 +658,7 @@ function show(id) { for (const v of document.querySelectorAll('main.view')) v.hi
 function applyLang() {
   document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t)
+  for (const el of document.querySelectorAll('[data-aria]')) el.setAttribute('aria-label', T(el.dataset.aria))
   $('#bLang').textContent = S.lang === 'ja' ? 'EN' : 'JA'
   $('#ctrlLine').textContent = isTouch ? T('ctrlTouch') : T('ctrlPc')
   $('#tutTxt').textContent = isTouch ? T('tutTouch') : T('tutPc')
@@ -895,7 +896,6 @@ $('#bHowBack').onclick = () => { Snd.sfx('tap'); goTitle() }
 $('#bHowGo').onclick = () => { Snd.sfx('tap'); startGame() }
 $('#bAgain').onclick = () => { Snd.sfx('tap'); revealTimers.forEach(clearTimeout); startGame() }
 $('#bTitle').onclick = () => { Snd.sfx('tap'); revealTimers.forEach(clearTimeout); goTitle() }
-$('#bSave').onclick = () => { Snd.sfx('tap'); saveImage() }
 // Xでポスト: クリックの同期処理内で開く（ポップアップブロック回避）。URL は url パラメータで渡す
 const PUB_URL = 'https://tom3games.github.io/sushi-tower/'
 function xText() { if (!S.result) return ''; const tier = tierOf(S.result.tier); return T('shareText').replace('{t}', tier[S.lang]).replace('{n}', S.result.count).replace('{b}', yen(S.result.total)) }

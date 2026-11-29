@@ -50,7 +50,10 @@ main.view{position:fixed;inset:0;z-index:2;height:100svh;overflow:hidden}
 .rBtns .row>.btn.red{flex:1.7}
 .btn.xpost{background:#000;color:#fff;box-shadow:0 5px 0 #3a3a3a,0 10px 18px rgba(0,0,0,.3)}
 .btn.xpost:active{box-shadow:0 1px 0 #3a3a3a}
-.btn.xpost svg.xl{width:20px;height:20px;fill:#fff;stroke:none}
+.btn.xpost svg.xl{width:26px;height:26px;fill:#fff;stroke:none}
+#bX{flex:none!important;width:62px;min-height:62px;padding:0}
+.homeIcon{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:50;width:44px;height:40px;padding:0;border-radius:12px;border:0;background:rgba(29,20,16,.72);box-shadow:inset 0 0 0 2px rgba(251,247,238,.3);color:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.homeIcon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:400px){.rBtns .row .btn{padding:0 10px;gap:6px}}
 #corner{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:50;display:flex;gap:6px}
 #corner button{height:40px;min-width:42px;padding:0 10px;border-radius:12px;border:0;background:rgba(29,20,16,.72);box-shadow:inset 0 0 0 2px rgba(251,247,238,.3);font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
@@ -174,6 +177,7 @@ html[lang=en] .logo .l2{font-size:clamp(40px,min(12vw,10vh),92px)}
   .btn{min-height:46px;font-size:16px}.btn.red{min-height:52px;font-size:19px}
   .rcLines{font-size:13px}.rcHead{padding-bottom:4px;margin-bottom:4px}.rcHead b{font-size:14px}.receipt{padding:9px 14px 12px}
   .rBtns{gap:6px}
+  #bX{width:52px;min-height:52px}
 }
 /* 背の低い横 */
 @media (max-height:560px) and (orientation:landscape){
@@ -190,12 +194,12 @@ html[lang=en] .logo .l2{font-size:clamp(40px,min(12vw,10vh),92px)}
   .receipt{max-height:calc(100svh - 16px);min-height:168px}
   .rcLines{font-size:12.5px;gap:0}.rcSum{font-size:12px}.rcTotal b{font-size:24px}.rcNote{display:none}
   .btn{min-height:42px;font-size:15px}.btn.red{min-height:48px;font-size:17px}
-  .rBtns .row .btn:not(.red) svg:not(.xl){display:none}
-  .btn.xpost svg.xl{width:16px;height:16px}
+  .btn.xpost svg.xl{width:20px;height:20px}
+  #bX{width:44px;min-height:44px}
   /* 横画面は左の列が細いので、ボタンは縦に1本ずつ（もう一回→保存→X→タイトル） */
-  .rBtns{display:grid;grid-template-columns:1fr;gap:5px}.rBtns .row{display:contents}
-  #bAgain{order:0}#bSave{order:1}#bX{order:2}#bTitle{order:3}
-  .rBtns .row .btn{min-height:36px;font-size:14px;padding:0 10px;gap:6px}.rBtns .row .btn.red{min-height:44px;font-size:17px}
+  .rBtns .row .btn.red{min-height:44px;font-size:17px}
+  #bAgain svg{display:none}
+  #bAgain{padding:0 4px;letter-spacing:0}
   .stamp{font-size:clamp(17px,5vh,24px);padding:5px 10px;border-width:4px}
   .warn{top:calc(max(8px,env(safe-area-inset-top)) + 72px)}
   .msg{top:46%}
@@ -286,6 +290,7 @@ html[lang=en] .logo .l2{font-size:clamp(40px,min(12vw,10vh),92px)}
 
 <!-- 結果 -->
 <main id="vResult" class="view" hidden>
+  <button class="homeIcon" id="bTitle" data-aria="toTitle"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
   <div class="rWrap">
     <div class="rTop reveal" id="rTop">
       <div class="big"><span data-t="resCount"></span><b id="rCount">0</b></div>
@@ -306,11 +311,7 @@ html[lang=en] .logo .l2{font-size:clamp(40px,min(12vw,10vh),92px)}
     <div class="rBtns reveal" id="rBtns">
       <div class="row">
         <button class="btn red" id="bAgain"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg><span data-t="again"></span></button>
-        <button class="btn ghost" id="bTitle"><span data-t="toTitle"></span></button>
-      </div>
-      <div class="row">
-        <button class="btn" id="bSave"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="save"></span></button>
-        <button class="btn xpost" id="bX"><svg class="xl" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg><span data-t="postX"></span></button>
+        <button class="btn xpost" id="bX" data-aria="postX"><svg class="xl" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg></button>
       </div>
     </div>
   </div>
@@ -341,7 +342,7 @@ html[lang=en] .logo .l2{font-size:clamp(40px,min(12vw,10vh),92px)}
 </script>
 <script src="data.js?v=2"></script>
 <script src="snd.js?v=2"></script>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=3"></script>
 <script src="support.js?v=7" data-ja="一皿" data-en="a plate of sushi"></script>
 </body>
 </html>
