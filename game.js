@@ -895,7 +895,6 @@ $('#bHow').onclick = () => { Snd.sfx('tap'); S.view = 'how'; show('vHow') }
 $('#bHowBack').onclick = () => { Snd.sfx('tap'); goTitle() }
 $('#bHowGo').onclick = () => { Snd.sfx('tap'); startGame() }
 $('#bAgain').onclick = () => { Snd.sfx('tap'); revealTimers.forEach(clearTimeout); startGame() }
-$('#bTitle').onclick = () => { Snd.sfx('tap'); revealTimers.forEach(clearTimeout); goTitle() }
 // Xでポスト: クリックの同期処理内で開く（ポップアップブロック回避）。URL は url パラメータで渡す
 const PUB_URL = 'https://tom3games.github.io/sushi-tower/'
 function xText() { if (!S.result) return ''; const tier = tierOf(S.result.tier); return T('shareText').replace('{t}', tier[S.lang]).replace('{n}', S.result.count).replace('{b}', yen(S.result.total)) }
