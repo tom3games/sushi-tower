@@ -25,6 +25,7 @@ async function open(browser, opts = {}, init) {
   await p.goto(URL0); await p.waitForFunction(() => window.__stReady, null, { timeout: 30000 })
   return p
 }
+const setLang = async (q, l) => { await q.click('#bLang'); await q.click(`#langMenu [data-l=${l}]`) }
 const overflow = p => p.evaluate(() => {
   const W = document.documentElement.clientWidth, bad = []
   for (const el of document.querySelectorAll('main:not([hidden]) *, #corner *')) {
@@ -254,15 +255,15 @@ await t('Xでポスト: 日本語（ボタンが見える・x.com/intent/post・
 })
 await t('Xでポスト: 本物のクリックで新しいタブが開く', async () => { const tx = await xPopup(p, PUB); expect(/#回転寿司の皿タワー/.test(tx), tx); return tx.length })
 await t('Xでポスト: 英語', async () => {
-  await p.click('#bLang')
+  await setLang(p, 'en')
   const r = await xStub(p, 'st', PUB, '#SushiPlateTower')
   const stamp = await p.evaluate(() => document.querySelector('#rStamp').lastChild.textContent)
   await p.screenshot({ path: ROOT + '/shots/result-en-x.png' })
-  await p.click('#bLang')
+  await setLang(p, 'ja')
   expect(r.label === 'Post on X' && r.text.includes(stamp) && !/[ぁ-んァ-ン一-龥]/.test(r.text), { r, stamp }); return r.text
 })
 await t('英語に切り替えると全画面が英語（結果・画像も）', async () => {
-  await p.click('#bLang')
+  await setLang(p, 'en')
   const r = await p.evaluate(async () => {
     const res = { stamp: document.querySelector('#rStamp').textContent, total: document.querySelector('[data-t=receiptTotal]').textContent, again: document.querySelector('#bAgain').textContent }
     const c = await st.makeCard(); const url = c.toDataURL('image/png'); st.title()
@@ -270,7 +271,7 @@ await t('英語に切り替えると全画面が英語（結果・画像も）',
   })
   const { writeFileSync } = await import('node:fs'); writeFileSync(ROOT + '/shots/card-en.png', Buffer.from(r.url.split(',')[1], 'base64'))
   expect(r.l2 === 'PLATE TOWER' && r.lang === 'en' && !r.jp && r.total === 'TOTAL' && /Play again/.test(r.again) && /Legendary|Customer|Master|Lord|Tea|God/.test(r.stamp), r)
-  await p.screenshot({ path: ROOT + '/shots/en-title.png' }); await p.click('#bLang')
+  await p.screenshot({ path: ROOT + '/shots/en-title.png' }); await setLang(p, 'ja')
   return { stamp: r.stamp, l2: r.l2 }
 })
 await t('fps（GPU 有効のヘッドレス Chromium・プレイ中）', async () => {
@@ -298,11 +299,11 @@ for (const [w, h, name] of SIZES) {
   await q.evaluate(() => { st.dbg.step(90); st.dbg.render() })
   views.ceil = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-result-ceil.png` })
   { const c = await btnClip(q); await t(`${name}: 結果画面のボタンの文字が切れない（日本語）`, async () => { expect(!c.length, c) }) }
-  await q.click('#bLang'); await toResult(q, 'st.start(10); st.dbg.step(30)'); await q.evaluate(() => { st.dbg.step(60); st.dbg.render() })
+  await setLang(q, 'en'); await toResult(q, 'st.start(10); st.dbg.step(30)'); await q.evaluate(() => { st.dbg.step(60); st.dbg.render() })
   views.teaEn = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-result-tea-en.png` })
   { const c = await btnClip(q); await t(`${name}: 結果画面のボタンの文字が切れない（英語）`, async () => { expect(!c.length, c) }) }
   await q.evaluate(() => st.title()); views.titleEn = await fit(q)
-  await q.click('#bLang')
+  await setLang(q, 'ja')
   for (const [v, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length, r) })
   await t(`${name}: はみ出し・エラーなし`, async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
   await q.close()

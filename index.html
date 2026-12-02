@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a1712'/%3E%3Cellipse cx='32' cy='52' rx='22' ry='6' fill='%23d83a34'/%3E%3Cellipse cx='32' cy='42' rx='20' ry='6' fill='%23e2b33c'/%3E%3Cellipse cx='32' cy='32' rx='18' ry='6' fill='%233d7bd9'/%3E%3Cellipse cx='32' cy='22' rx='16' ry='6' fill='%23f3efe6'/%3E%3Cpath d='M22 16q10-8 20 0' stroke='%23ff7a45' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800;900&family=Gothic+A1:wght@700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -26,6 +26,9 @@
   --red:#d83a34;--red-dk:#8f1d1a;--gold:#f2c14e;--gold-dk:#9c7414;--indigo:#26365e;--green:#7cbf3a;
   --disp:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;--dot:'DotGothic16','Osaka-Mono',monospace;
 }
+:root:lang(ko){--disp:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--dot:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',monospace}
+:lang(ko) body{word-break:keep-all;font-family:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+:lang(ko) .logo .l1,:lang(ko) .logo .l2,:lang(ko) .msg,:lang(ko) .ono,:lang(ko) .stamp,:lang(ko) .pCard h2,:lang(ko) .big b,:lang(ko) .stat b,:lang(ko) .combo,:lang(ko) .howCard h2,:lang(ko) .bub.shout{font-weight:900}
 html{background:var(--wood);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;color:var(--paper);font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic',sans-serif;-webkit-tap-highlight-color:transparent;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 body{overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -57,6 +60,7 @@ main.view{position:fixed;inset:0;z-index:2;overflow:hidden}
 @media (max-width:400px){.rBtns .row .btn{padding:0 10px;gap:6px}}
 #corner{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:50;display:flex;gap:6px}
 #corner button{height:40px;min-width:42px;padding:0 10px;border-radius:12px;border:0;background:rgba(29,20,16,.72);box-shadow:inset 0 0 0 2px rgba(251,247,238,.3);font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+#bPause:not([hidden])~#bLang{display:none}
 #corner svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- タイトル */
@@ -221,7 +225,7 @@ html[lang=en] .logo .l2{font-size:clamp(40px,min(12vw,10vh),92px)}
 <div id="corner">
   <button id="bPause" hidden aria-label="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <button id="bMute" aria-label="mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button>
-  <button id="bLang" aria-label="language">EN</button>
+  <button id="bLang" aria-label="language">JA</button>
 </div>
 
 <!-- タイトル -->
@@ -343,10 +347,11 @@ html[lang=en] .logo .l2{font-size:clamp(40px,min(12vw,10vh),92px)}
   },8000);
 })();
 </script>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
+<script src="lmenu.js?v=1b"></script>
 <script src="snd.js?v=2"></script>
-<script type="module" src="game.js?v=5"></script>
-<script src="support.js?v=7" data-ja="一皿" data-en="a plate of sushi"></script>
-<script>(function(){var b=document.getElementById("bHow");if(!b)return;function f(){b.setAttribute("aria-label",/^en/.test(document.documentElement.lang)?"How to play":"遊び方")}f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})()</script>
+<script type="module" src="game.js?v=6"></script>
+<script src="support.js?v=8" data-ja="一皿" data-en="a plate of sushi" data-ko="초밥 한 접시"></script>
+<script>(function(){var b=document.getElementById("bHow");if(!b)return;function f(){b.setAttribute("aria-label",/^en/.test(document.documentElement.lang)?"How to play":/^ko/.test(document.documentElement.lang)?"게임 방법":"遊び方")}f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})()</script>
 </body>
 </html>

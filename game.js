@@ -22,7 +22,7 @@ const ME = { x: -0.62, z: -2.05 }, NB = { x: -2.65, z: -2.05 }, CHEF0 = { x: -4.
 
 // ---------- 状態
 const S = {
-  lang: store.get('lang', (navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en'),
+  lang: (() => { const q = new URLSearchParams(location.search).get('lang'), nl = (navigator.language || 'ja').toLowerCase().slice(0, 2), d = store.get('lang', nl === 'ja' ? 'ja' : nl === 'ko' ? 'ko' : 'en'), l = q || d; return ['ja', 'en', 'ko'].includes(l) ? l : 'ja' })(),
   muted: store.get('mute', '0') === '1', best: Number(store.get('best', '0')) || 0, tutSeen: store.get('tut', '0') === '1',
   view: 'title', phase: 'ready', t: 0, phT: 0, simT: 0, rng: Math.random, seed: 1, dbgPause: false, fast: false, bot: null,
   lane: [], nextSpawn: 0, tower: [], baseX: TOWER_X, sway: { ph: 0, q: 0, qv: 0, A: 0 }, badT: 0, margin: 1,
@@ -410,7 +410,7 @@ function stepEat() {
   if (!e.chewed && e.t >= 0.26) {
     e.chewed = true; if (m.userData.neta) m.userData.neta.visible = false
     if (e.o.type === 'wasabi') { S.tears = 3.2; setFace(me, 'tears', 3.2); Snd.sfx('wasabi'); fxOno(T('sayWasabi'), ME.x, 2.6, ME.z + 0.4, 'green'); say(me, T('sayWasabi'), 1.4, true) }
-    else { setFace(me, 'chew', 0.45); Snd.sfx('chew'); fxOno(S.lang === 'ja' ? 'もぐっ' : 'nom', ME.x - 0.6, 2.3, ME.z + 0.4, '') }
+    else { setFace(me, 'chew', 0.45); Snd.sfx('chew'); fxOno(({ ja: 'もぐっ', ko: T('nom') })[S.lang] || 'nom', ME.x - 0.6, 2.3, ME.z + 0.4, '') }
   }
   if (e.t >= 0.5) { place(e.o, e.d); S.eat = null; setArm(me, 1, new THREE.Vector3(0.4, -0.45, 0.3)) }
 }
@@ -463,7 +463,7 @@ function stepEvents() {
       reachWorld(staff, 0, boat.position.clone().add(new THREE.Vector3(0.4, -0.05, 0))); reachWorld(staff, 1, boat.position.clone().add(new THREE.Vector3(-0.4, -0.05, 0)))
       if (!e.hitDone && sx - 0.2 - 1.2 < topX() + 0.2) {
         e.hitDone = true
-        if (topY() > BOAT_Y - 0.12) { S.sway.qv -= 1.25; Snd.sfx('boat'); fxOno(S.lang === 'ja' ? 'ゴツッ' : 'BONK', topX(), BOAT_Y, TOWER_Z + 0.3, 'red'); say(staff, T('sayBoatHit'), 1.4); setFace(staff, 'panic', 1.4); setFace(me, 'panic', 1) }
+        if (topY() > BOAT_Y - 0.12) { S.sway.qv -= 1.25; Snd.sfx('boat'); fxOno(({ ja: 'ゴツッ', ko: T('bonk') })[S.lang] || 'BONK', topX(), BOAT_Y, TOWER_Z + 0.3, 'red'); say(staff, T('sayBoatHit'), 1.4); setFace(staff, 'panic', 1.4); setFace(me, 'panic', 1) }
         else { say(staff, T('sayBoatSafe'), 1.2) }
       }
       if (sx < -9) { e.done = true; staff.g.visible = false; boat.visible = false; setFace(staff, 'smile') }
@@ -471,7 +471,7 @@ function stepEvents() {
     if (e.type === 'elbow') {
       const k = S.t - (e.t - 1.1)
       if (k >= 0 && k < 1.6) { const a = k < 1.1 ? ease(k / 1.1) : 1 - ease((k - 1.1) / 0.5); setArm(nb, 1, new THREE.Vector3(0.45 + a * 0.55, -0.35 + a * 0.45, 0.25 - a * 0.1)); setFace(nb, 'yum') }
-      if (!e.hitDone && S.t >= e.t) { e.hitDone = true; S.sway.qv += 0.95 * (S.rng() < 0.5 ? 1 : -1); S.shake = 0.25; Snd.sfx('elbow'); fxOno(S.lang === 'ja' ? 'ドンッ' : 'THUD', NB.x + 0.9, COUNTER_Y + 0.4, -1.2, ''); setFace(me, 'panic', 0.8) }
+      if (!e.hitDone && S.t >= e.t) { e.hitDone = true; S.sway.qv += 0.95 * (S.rng() < 0.5 ? 1 : -1); S.shake = 0.25; Snd.sfx('elbow'); fxOno(({ ja: 'ドンッ', ko: T('thud') })[S.lang] || 'THUD', NB.x + 0.9, COUNTER_Y + 0.4, -1.2, ''); setFace(me, 'panic', 0.8) }
       if (k > 1.6) { e.done = true; setArm(nb, 1, new THREE.Vector3(0.4, -0.45, 0.3)) }
     }
   }
@@ -534,7 +534,7 @@ function stepPlay() {
 function reachCeil() {
   S.ceil = true; S.phase = 'ceil'; S.phT = 0; S.warn = null
   if (S.fast) return
-  Snd.sfx('ceiling'); Snd.sfx('cheer'); flashMsg(T('ceiling'), 2.2, true); say(me, T('sayCeil'), 2); setFace(me, 'happy', 3); setFace(chef, 'yell', 3); say(chef, S.lang === 'ja' ? 'あっぱれ！' : 'Bravo!', 2)
+  Snd.sfx('ceiling'); Snd.sfx('cheer'); flashMsg(T('ceiling'), 2.2, true); say(me, T('sayCeil'), 2); setFace(me, 'happy', 3); setFace(chef, 'yell', 3); say(chef, ({ ja: 'あっぱれ！', ko: T('bravo') })[S.lang] || 'Bravo!', 2)
   confetti()
 }
 function collapse(dir) {
@@ -659,10 +659,10 @@ function applyLang() {
   document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t)
   for (const el of document.querySelectorAll('[data-aria]')) el.setAttribute('aria-label', T(el.dataset.aria))
-  $('#bLang').textContent = S.lang === 'ja' ? 'EN' : 'JA'
+  lm.refresh()
   $('#ctrlLine').textContent = isTouch ? T('ctrlTouch') : T('ctrlPc')
   $('#tutTxt').textContent = isTouch ? T('tutTouch') : T('tutPc')
-  document.title = S.lang === 'ja' ? '回転寿司の皿タワー | SUSHI PLATE TOWER' : 'SUSHI PLATE TOWER'
+  document.title = S.lang === 'ja' ? '回転寿司の皿タワー | SUSHI PLATE TOWER' : S.lang === 'ko' ? T('docTitle') : 'SUSHI PLATE TOWER'
   if (S.view === 'result' && S.result) fillResult(true)
   if (S.view === 'title') { const bl = $('#bestLine'); if (S.best > 0) bl.textContent = `${T('resBest')}  ${S.best}${T('plates') || ' plates'}` }
 }
@@ -734,7 +734,7 @@ function fillResult(instant) {
   const box = $('#rcLines'); box.innerHTML = ''
   const rows = R.lines.map(l => ({ c: PT[l.id].css, nm: PT[l.id][S.lang], q: l.q, p: l.sum }))
   if (R.broken) rows.push({ c: '#fff', nm: T('receiptBreak'), q: R.broken, p: R.fee, brk: true })
-  if (!rows.length) rows.push({ c: '#9bb35a', nm: S.lang === 'ja' ? 'お茶（おかわり）' : 'Tea (refill)', q: 3, p: 0 })
+  if (!rows.length) rows.push({ c: '#9bb35a', nm: ({ ja: 'お茶（おかわり）', ko: T('tea') })[S.lang] || 'Tea (refill)', q: 3, p: 0 })
   const sumEl = $('#rcSum'), st = $('#rStamp'); sumEl.classList.remove('on'); st.style.visibility = 'hidden'; st.classList.remove('show')
   for (const id of ['#rTop', '#rBtns']) $(id).classList.toggle('on', !!instant)
   later(200, () => $('#rTop').classList.add('on'))
@@ -775,16 +775,16 @@ async function makeCard() {
   x.fillStyle = '#2a1712'; x.fillRect(0, 0, 1080, 1350)
   x.drawImage(renderer.domElement, 0, 0, 1080, 760)
   camera.position.copy(cp); camera.quaternion.copy(cq); camera.fov = fov; renderer.setPixelRatio(pr); resize()
-  try { await Promise.all(['56px "Dela Gothic One"', '30px "DotGothic16"', '900 30px "M PLUS Rounded 1c"'].map(f => document.fonts.load(f))); await document.fonts.ready } catch (e) {}
+  try { await Promise.all(['56px "Dela Gothic One"', '30px "DotGothic16"', '900 30px "M PLUS Rounded 1c"', '900 30px "Gothic A1"'].map(f => document.fonts.load(f, S.lang === 'ko' ? '가' : undefined))); await document.fonts.ready } catch (e) {}
   const g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, 'rgba(42,23,18,.9)'); g.addColorStop(0.16, 'rgba(42,23,18,0)'); g.addColorStop(0.8, 'rgba(42,23,18,0)'); g.addColorStop(1, 'rgba(42,23,18,1)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 760)
   // タイトル
-  x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = "60px 'Dela Gothic One',sans-serif"; x.lineWidth = 10; x.strokeStyle = '#8f1d1a'; x.lineJoin = 'round'
+  x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = "60px 'Dela Gothic One','Gothic A1',sans-serif"; x.lineWidth = 10; x.strokeStyle = '#8f1d1a'; x.lineJoin = 'round'
   const tt = T('cardTitle'); x.strokeText(tt, 54, 104); x.fillText(tt, 54, 104)
   // 大きい数字（左上）
-  x.font = "900 30px 'M PLUS Rounded 1c',sans-serif"; x.fillStyle = '#f1dcb4'; x.fillText(T('resCount') + ' / ' + T('resHeight'), 56, 160)
-  x.font = "92px 'Dela Gothic One',sans-serif"; x.fillStyle = '#fff'; x.strokeStyle = '#2a1712'; x.lineWidth = 12
-  const big = `${R.count}${ja ? '枚' : ''}  ${R.cm}cm`; x.strokeText(big, 54, 260); x.fillText(big, 54, 260)
-  if (R.collapsed || R.ceil) { x.save(); x.translate(880, 150); x.rotate(0.1); x.fillStyle = R.ceil ? '#f2c14e' : '#d83a34'; roundRect(x, -150, -44, 300, 80, 16); x.fill(); x.fillStyle = R.ceil ? '#1d1410' : '#fff'; x.font = "44px 'Dela Gothic One',sans-serif"; x.textAlign = 'center'; x.fillText(R.ceil ? T('resCeil') : T('resCollapsed'), 0, 14); x.restore() }
+  x.font = "900 30px 'M PLUS Rounded 1c','Gothic A1',sans-serif"; x.fillStyle = '#f1dcb4'; x.fillText(T('resCount') + ' / ' + T('resHeight'), 56, 160)
+  x.font = "92px 'Dela Gothic One','Gothic A1',sans-serif"; x.fillStyle = '#fff'; x.strokeStyle = '#2a1712'; x.lineWidth = 12
+  const big = `${R.count}${S.lang === 'ja' ? '枚' : S.lang === 'ko' ? '장' : ''}  ${R.cm}cm`; x.strokeText(big, 54, 260); x.fillText(big, 54, 260)
+  if (R.collapsed || R.ceil) { x.save(); x.translate(880, 150); x.rotate(0.1); x.fillStyle = R.ceil ? '#f2c14e' : '#d83a34'; roundRect(x, -150, -44, 300, 80, 16); x.fill(); x.fillStyle = R.ceil ? '#1d1410' : '#fff'; x.font = "44px 'Dela Gothic One','Gothic A1',sans-serif"; x.textAlign = 'center'; x.fillText(R.ceil ? T('resCeil') : T('resCollapsed'), 0, 14); x.restore() }
   // レシート
   const RX = 150, RY = 640, RW = 780, RH = 640
   x.save(); x.translate(540, RY + RH / 2); x.rotate(-0.012); x.translate(-540, -(RY + RH / 2))
@@ -792,35 +792,35 @@ async function makeCard() {
   x.fillStyle = '#fbf7ee'; x.beginPath(); x.moveTo(RX, RY)
   for (let i = 0; i <= 26; i++) x.lineTo(RX + i * RW / 26, RY + (i % 2 ? 12 : 0))
   x.lineTo(RX + RW, RY + RH); for (let i = 26; i >= 0; i--) x.lineTo(RX + i * RW / 26, RY + RH - (i % 2 ? 14 : 0)); x.closePath(); x.fill(); x.shadowColor = 'transparent'
-  x.fillStyle = '#1d1410'; x.textAlign = 'center'; x.font = "38px 'DotGothic16',monospace"; x.fillText(T('receiptShop'), 540, RY + 70)
-  x.font = "24px 'DotGothic16',monospace"; x.fillStyle = '#8a7a6a'; x.fillText(T('receiptNo'), 540, RY + 104)
+  x.fillStyle = '#1d1410'; x.textAlign = 'center'; x.font = "38px 'DotGothic16','Gothic A1',monospace"; x.fillText(T('receiptShop'), 540, RY + 70)
+  x.font = "24px 'DotGothic16','Gothic A1',monospace"; x.fillStyle = '#8a7a6a'; x.fillText(T('receiptNo'), 540, RY + 104)
   const dash = y => { x.strokeStyle = '#b9ad98'; x.lineWidth = 3; x.setLineDash([12, 9]); x.beginPath(); x.moveTo(RX + 40, y); x.lineTo(RX + RW - 40, y); x.stroke(); x.setLineDash([]) }
   dash(RY + 124)
   const rows = R.lines.map(l => [PT[l.id].css, PT[l.id][S.lang], l.q, l.sum, false]); if (R.broken) rows.push(['#fff', T('receiptBreak'), R.broken, R.fee, true])
-  if (!rows.length) rows.push(['#9bb35a', ja ? 'お茶（おかわり）' : 'Tea (refill)', 3, 0, false])
+  if (!rows.length) rows.push(['#9bb35a', ({ ja: 'お茶（おかわり）', ko: T('tea') })[S.lang] || 'Tea (refill)', 3, 0, false])
   const lh = Math.min(44, 250 / rows.length); let y = RY + 166
-  x.font = "32px 'DotGothic16',monospace"
+  x.font = "32px 'DotGothic16','Gothic A1',monospace"
   for (const [col, nm, q, p, brk] of rows) {
     x.fillStyle = col; x.beginPath(); x.arc(RX + 62, y - 10, 13, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 3; x.stroke()
     x.fillStyle = brk ? '#d83a34' : '#1d1410'; x.textAlign = 'left'; x.fillText(nm, RX + 88, y); x.fillStyle = '#8a7a6a'; x.fillText('x' + q, RX + 420, y)
     x.fillStyle = brk ? '#d83a34' : '#1d1410'; x.textAlign = 'right'; x.fillText('¥' + yen(p), RX + RW - 50, y); y += lh
   }
   dash(RY + 438)
-  x.font = "28px 'DotGothic16',monospace"; x.fillStyle = '#5a4a3c'; x.textAlign = 'left'; x.fillText(T('receiptTax'), RX + 50, RY + 476); x.textAlign = 'right'; x.fillText('¥' + yen(R.tax), RX + RW - 50, RY + 476)
-  x.fillStyle = '#1d1410'; x.textAlign = 'left'; x.font = "38px 'DotGothic16',monospace"; x.fillText(T('receiptTotal'), RX + 50, RY + 548)
-  x.textAlign = 'right'; x.font = "76px 'DotGothic16',monospace"; x.fillText('¥' + yen(R.total), RX + RW - 50, RY + 556)
-  x.textAlign = 'center'; x.font = "22px 'DotGothic16',monospace"; x.fillStyle = '#8a7a6a'; x.fillText(T('receiptNote'), 540, RY + 604)
+  x.font = "28px 'DotGothic16','Gothic A1',monospace"; x.fillStyle = '#5a4a3c'; x.textAlign = 'left'; x.fillText(T('receiptTax'), RX + 50, RY + 476); x.textAlign = 'right'; x.fillText('¥' + yen(R.tax), RX + RW - 50, RY + 476)
+  x.fillStyle = '#1d1410'; x.textAlign = 'left'; x.font = "38px 'DotGothic16','Gothic A1',monospace"; x.fillText(T('receiptTotal'), RX + 50, RY + 548)
+  x.textAlign = 'right'; x.font = "76px 'DotGothic16','Gothic A1',monospace"; x.fillText('¥' + yen(R.total), RX + RW - 50, RY + 556)
+  x.textAlign = 'center'; x.font = "22px 'DotGothic16','Gothic A1',monospace"; x.fillStyle = '#8a7a6a'; x.fillText(T('receiptNote'), 540, RY + 604)
   x.restore()
   // ハンコ（称号）
   x.save(); x.translate(690, 600); x.rotate(-0.16)
-  let fs = 70; x.font = `${fs}px 'Dela Gothic One',sans-serif`; const name = tier[S.lang]
-  while (x.measureText(name).width > 640 && fs > 36) { fs -= 4; x.font = `${fs}px 'Dela Gothic One',sans-serif` }
+  let fs = 70; x.font = `${fs}px 'Dela Gothic One','Gothic A1',sans-serif`; const name = tier[S.lang]
+  while (x.measureText(name).width > 640 && fs > 36) { fs -= 4; x.font = `${fs}px 'Dela Gothic One','Gothic A1',sans-serif` }
   const tw = x.measureText(name).width + 80
   x.fillStyle = 'rgba(251,247,238,.9)'; roundRect(x, -tw / 2, -96, tw, 150, 22); x.fill()
   x.strokeStyle = tier.color; x.lineWidth = 12; roundRect(x, -tw / 2 + 10, -86, tw - 20, 130, 16); x.stroke()
-  x.fillStyle = tier.color; x.textAlign = 'center'; x.font = "900 24px 'M PLUS Rounded 1c',sans-serif"; x.fillText(tier.id === 'breaker' ? 'GOD OF DESTRUCTION' : 'TITLE', 0, -50)
-  x.font = `${fs}px 'Dela Gothic One',sans-serif`; x.fillText(name, 0, 22); x.restore()
-  x.textAlign = 'center'; x.font = "800 26px 'M PLUS Rounded 1c',sans-serif"; x.fillStyle = '#f1dcb4'; x.fillText('tom3games.github.io/sushi-tower', 540, 1326)
+  x.fillStyle = tier.color; x.textAlign = 'center'; x.font = "900 24px 'M PLUS Rounded 1c','Gothic A1',sans-serif"; x.fillText(tier.id === 'breaker' ? 'GOD OF DESTRUCTION' : 'TITLE', 0, -50)
+  x.font = `${fs}px 'Dela Gothic One','Gothic A1',sans-serif`; x.fillText(name, 0, 22); x.restore()
+  x.textAlign = 'center'; x.font = "800 26px 'M PLUS Rounded 1c','Gothic A1',sans-serif"; x.fillStyle = '#f1dcb4'; x.fillText('tom3games.github.io/sushi-tower', 540, 1326)
   return c
 }
 function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r) }
@@ -904,7 +904,7 @@ $('#bPause').onclick = () => pauseGame(true)
 $('#bResume').onclick = () => pauseGame(false)
 $('#bQuit').onclick = () => { S.view = 'title'; goTitle() }
 $('#bMute').onclick = () => { S.muted = !S.muted; store.set('mute', S.muted ? '1' : '0'); applyMute() }
-$('#bLang').onclick = () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('lang', S.lang); H.last = {}; applyLang() }
+const lm = LangMenu($('#bLang'), { langs: ['ja', 'en', 'ko'], get: () => S.lang, set: l => { S.lang = l; store.set('lang', S.lang); H.last = {}; applyLang() } })
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(true) })
 canvas.addEventListener('pointerdown', e => { if (S.view === 'play') { e.preventDefault(); grab() } })
 $('#vPlay').addEventListener('pointerdown', e => { if (!e.target.closest('button')) grab() })
